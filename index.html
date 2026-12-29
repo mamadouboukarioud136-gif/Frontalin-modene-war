@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FRONTLINE MODERN WAR</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Arial,sans-serif;touch-action:none}
+#game{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}
+#title{position:absolute;top:12px;left:12px;font-weight:800;letter-spacing:2px;text-shadow:0 2px 5px #000;font-size:14px}
+#status{position:absolute;top:38px;left:12px;font-size:12px;text-shadow:0 2px 5px #000}
+#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:25px;color:#fff;text-shadow:0 1px 5px #000}
+#joy{position:absolute;left:22px;bottom:25px;width:126px;height:126px;border:2px solid #ffffff88;border-radius:50%;background:#ffffff18;pointer-events:auto}
+#stick{position:absolute;left:38px;top:38px;width:46px;height:46px;border-radius:50%;background:#ffffff88}
+#fire{position:absolute;right:24px;bottom:42px;width:76px;height:76px;border-radius:50%;border:2px solid #fff;background:#bd3b32cc;color:#fff;font-weight:bold;pointer-events:auto}
+#hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-size:11px;color:#ffffffbb;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div id="title">FRONTLINE MODERN WAR</div>
+  <div id="status">MISSION 01 · ZONE D'ENTRAÎNEMENT · CIBLES : <span id="count">0</span>/5</div>
+  <div id="cross">+</div>
+  <div id="joy"><div id="stick"></div></div>
+  <button id="fire">TIR</button>
+  <div id="hint">Joystick gauche : avancer · Glisser à droite : regarder · TIR : toucher les cibles</div>
+</div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x91a9b5);
+scene.fog=new THREE.Fog(0x91a9b5,25,75);
+const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
+camera.position.set(0,1.7,8);
+const player=new THREE.Object3D();player.position.copy(camera.position);scene.add(player);player.add(camera);camera.position.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xddeeff,0x4c5144,2));
+const sun=new THREE.DirectionalLight(0xffedcf,2.2);sun.position.set(-8,15,7);sun.castShadow=true;scene.add(sun);
+const mat=(color,roughness=1)=>new THREE.MeshStandardMaterial({color,roughness});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(100,100),mat(0x58634f));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const box=(x,y,z,sx,sy,sz,color)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);return m;};
+for(let i=0;i<12;i++){const x=(i%4-1.5)*9,z=-12-Math.floor(i/4)*10;box(x,2,z,5,4,5,i%2?0x77796f:0x686e70);box(x,4.1,z,5.2,.25,5.2,0x454c4a);}
+for(let i=0;i<8;i++)box(-13+i*3.7,.7,-3-(i%2)*3,2.5,1.4,1,0x77745e);
+const targets=[];
+for(let i=0;i<5;i++){const group=new THREE.Group();group.position.set(-8+i*4,-0.0,-17-(i%2)*3);scene.add(group);const body=new THREE.Mesh(new THREE.CylinderGeometry(.48,.58,1.5,12),mat(0xd7a94b));body.position.y=1.05;body.castShadow=true;group.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),mat(0xe8d7b2));head.position.y=2.05;group.add(head);const plate=new THREE.Mesh(new THREE.BoxGeometry(1.3,.18,.16),mat(0x333a3c));plate.position.y=.45;group.add(plate);targets.push({group,alive:true});}
+let yaw=0,pitch=0,moveX=0,moveY=0,shots=0;
+const raycaster=new THREE.Raycaster();
+function aim(){camera.rotation.set(pitch,yaw,0,'YXZ');}
+function fire(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const alive=targets.filter(t=>t.alive).map(t=>t.group);const hits=raycaster.intersectObjects(alive,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!targets.some(t=>t.group===obj))obj=obj.parent;const target=targets.find(t=>t.group===obj);if(target&&target.alive){target.alive=false;scene.remove(target.group);shots++;document.querySelector('#count').textContent=shots;if(shots===5)document.querySelector('#status').textContent='MISSION TERMINÉE · BRAVO !';}}}
+document.querySelector('#fire').addEventListener('pointerdown',e=>{e.preventDefault();fire();});
+const joy=document.querySelector('#joy'),stick=document.querySelector('#stick');let joyId=null,joyCenter={x:0,y:0};
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);const r=joy.getBoundingClientRect();joyCenter={x:r.left+r.width/2,y:r.top+r.height/2};joyMove(e);});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e);});
+function joyMove(e){const dx=e.clientX-joyCenter.x,dy=e.clientY-joyCenter.y,len=Math.hypot(dx,dy),k=Math.min(1,42/(len||1));moveX=dx*k/42;moveY=dy*k/42;stick.style.transform=`translate(${moveX*38}px,${moveY*38}px)`;}
+function joyEnd(e){if(e.pointerId===joyId){joyId=null;moveX=moveY=0;stick.style.transform='translate(0,0)';}}
+joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
+let lookId=null,last={x:0,y:0};
+canvas.addEventListener('pointerdown',e=>{if(e.clientX>innerWidth*.38){lookId=e.pointerId;last={x:e.clientX,y:e.clientY};canvas.setPointerCapture(lookId);}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId===lookId){yaw-=(e.clientX-last.x)*.004;pitch-=(e.clientY-last.y)*.004;pitch=Math.max(-1.25,Math.min(1.25,pitch));last={x:e.clientX,y:e.clientY};aim();}});
+function lookEnd(e){if(e.pointerId===lookId)lookId=null;}
+canvas.addEventListener('pointerup',lookEnd);canvas.addEventListener('pointercancel',lookEnd);
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const velocity=forward.multiplyScalar(-moveY).add(right.multiplyScalar(moveX));if(velocity.lengthSq()>0)player.position.addScaledVector(velocity.normalize(),5*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-22,22);player.position.z=THREE.MathUtils.clamp(player.position.z,-30,18);renderer.render(scene,camera);}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>
