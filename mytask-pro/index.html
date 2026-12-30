@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>MYTASK PRO — Organise tes journées</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#26354c;--blue:#42a5ff;--muted:#9aabc2;--green:#36d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#182b48,var(--bg) 55%);font-family:system-ui,Arial,sans-serif;color:#f4f7fb;min-height:100vh;padding:24px 16px}
+main{max-width:720px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 28px}.brand{font-weight:850;letter-spacing:.08em;color:var(--blue);font-size:1.1rem}.tag{font-size:.75rem;color:var(--green);border:1px solid #28654f;border-radius:99px;padding:6px 10px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.05;margin:0 0 10px}p{color:var(--muted);line-height:1.5}.hero{margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:rgba(21,31,50,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}.stat{font-size:2rem;font-weight:800;margin-top:6px}.stat-label{color:var(--muted);font-size:.85rem}.progress{height:8px;background:#26354c;border-radius:99px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:linear-gradient(90deg,#42a5ff,#36d399);transition:width .2s}
+h2{font-size:1.1rem;margin:0 0 14px}.add{display:flex;gap:8px}input{min-width:0;flex:1;background:#0e1727;border:1px solid var(--line);border-radius:11px;color:white;padding:14px;font-size:1rem;outline:none}input:focus{border-color:var(--blue)}button{border:0;border-radius:11px;background:var(--blue);color:#071321;font-weight:750;padding:0 16px;font-size:.95rem;cursor:pointer}button:focus-visible,input:focus-visible{outline:2px solid white;outline-offset:2px}.list{display:grid;gap:9px}.task{display:flex;align-items:center;gap:10px;padding:12px;background:#0e1727;border:1px solid var(--line);border-radius:12px}.task span{flex:1;overflow-wrap:anywhere}.task.done span{text-decoration:line-through;color:#8292a8}.check,.delete{padding:8px 10px;font-size:.8rem}.check{background:#173e36;color:#8df0c8}.delete{background:#492632;color:#ffb5c2}.empty{color:var(--muted);text-align:center;padding:20px 8px}.footer{text-align:center;color:#70819a;font-size:.8rem;margin:24px 0 8px}
+@media(max-width:420px){.add{flex-direction:column}.add button{padding:13px}.grid{gap:8px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><div class="brand">MYTASK PRO</div><div class="tag">GRATUIT • PERSONNEL</div></div>
+ <section class="hero"><h1>Fais avancer<br>tes projets.</h1><p>Une tâche après l’autre. Organise ta journée et suis tes progrès.</p></section>
+ <section class="grid" aria-label="Statistiques">
+  <div class="card"><div class="stat" id="total">0</div><div class="stat-label">Tâches au total</div></div>
+  <div class="card"><div class="stat" id="completed">0</div><div class="stat-label">Tâches terminées</div></div>
+ </section>
+ <section class="card"><h2>Progression du jour</h2><div id="percent" class="stat">0%</div><div class="progress"><div class="bar" id="bar"></div></div></section>
+ <section class="card"><h2>Ajouter une tâche</h2><form class="add" id="form"><input id="taskInput" maxlength="120" placeholder="Ex. Apprendre JavaScript" aria-label="Nouvelle tâche"><button type="submit">Ajouter +</button></form></section>
+ <section class="card"><h2>Ma liste de tâches</h2><div class="list" id="tasks"><div class="empty">Aucune tâche pour le moment. Ajoute ton premier objectif !</div></div></section>
+ <div class="footer">MYTASK PRO • Tes tâches restent enregistrées sur cet appareil.</div>
+</main>
+<script>
+const KEY='mytask-pro-tasks-v1';
+let tasks=[];
+try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(tasks))tasks=[]}catch{tasks=[]}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch{}}
+function render(){
+ const list=$('tasks');list.replaceChildren();
+ if(!tasks.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Aucune tâche pour le moment. Ajoute ton premier objectif !';list.append(empty)}
+ tasks.forEach((task,i)=>{
+  const row=document.createElement('div');row.className='task'+(task.done?' done':'');
+  const label=document.createElement('span');label.textContent=task.name;
+  const toggle=document.createElement('button');toggle.className='check';toggle.textContent=task.done?'Annuler':'Terminé';toggle.setAttribute('aria-label',(task.done?'Réouvrir ':'Terminer ')+task.name);toggle.onclick=()=>{tasks[i].done=!tasks[i].done;save();render()};
+  const del=document.createElement('button');del.className='delete';del.textContent='Supprimer';del.onclick=()=>{tasks.splice(i,1);save();render()};
+  row.append(label,toggle,del);list.append(row);
+ });
+ const done=tasks.filter(t=>t.done).length,total=tasks.length,pct=total?Math.round(done/total*100):0;
+ $('total').textContent=total;$('completed').textContent=done;$('percent').textContent=pct+'%';$('bar').style.width=pct+'%';
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();const input=$('taskInput');const name=input.value.trim();if(!name)return;tasks.push({name,done:false});input.value='';save();render();input.focus()});
+render();
+</script>
+</body>
+</html>
