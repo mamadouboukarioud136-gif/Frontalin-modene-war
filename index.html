@@ -75,7 +75,7 @@ function createShopInterior(x,z,name,index){
  const sign=new THREE.Mesh(new THREE.BoxGeometry(7,1,.2),material([0x26718a,0x9a5839,0x39704c][index%3]));sign.position.set(x,3.7,z-8.7);scene.add(sign);
  shopInteriors.push({x,z,name,door:new THREE.Vector3(x,0,z+17),spawn:new THREE.Vector3(x,0,z+5)});
 }
-[[-441,-441,"SUPERMARCHÉ"],[-441,-321,"CAFÉ"],[-321,-441,"BANQUE"],[-321,-321,"GARAGE"],[-201,-441,"BOUTIQUE"],[-201,-321,"HÔTEL"]].forEach((s,i)=>createShopInterior(s[0],s[1],s[2],i));
+[[-395,-441,"SUPERMARCHÉ"],[-395,-321,"CAFÉ"],[-275,-441,"BANQUE"],[-275,-321,"GARAGE"],[-155,-441,"BOUTIQUE"],[-155,-321,"HÔTEL"]].forEach((s,i)=>createShopInterior(s[0],s[1],s[2],i));
 function makeTree(x,z){const g=new THREE.Group();g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,2.5,7),material(0x69472e));trunk.position.y=1.25;g.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(2.1,9,7),material(0x28633a));crown.position.y=3.6;crown.castShadow=true;g.add(crown);scene.add(g);}
 for(let x=-575;x<=575;x+=24)for(let z=-575;z<=575;z+=24)if(!roads.some(p=>Math.abs(x-p)<17||Math.abs(z-p)<17)&&Math.random()<.23)makeTree(x+Math.random()*3,z+Math.random()*3);
 function makeLamp(x,z){const g=new THREE.Group();g.position.set(x,0,z);const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.16,5,7),material(0x252b2c));pole.position.y=2.5;g.add(pole);const arm=new THREE.Mesh(new THREE.BoxGeometry(1.4,.13,.13),material(0x252b2c));arm.position.set(.6,4.8,0);g.add(arm);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),material(0xffe7a4,.3));bulb.position.set(1.2,4.7,0);g.add(bulb);scene.add(g);}
