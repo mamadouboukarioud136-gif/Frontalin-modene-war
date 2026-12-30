@@ -93,7 +93,9 @@ joy.addEventListener('pointerdown',e=>{pointer=e.pointerId;origin={x:e.clientX,y
 joy.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;const dx=e.clientX-origin.x,dy=e.clientY-origin.y,l=Math.max(1,Math.hypot(dx,dy)),m=Math.min(55,l);input.x=dx/l*m/55;input.y=dy/l*m/55;stick.style.transform='translate('+input.x*38+'px,'+input.y*38+'px)';});
 function release(e){if(e.pointerId!==pointer)return;pointer=null;input={x:0,y:0};stick.style.transform='';}joy.addEventListener('pointerup',release);joy.addEventListener('pointercancel',release);
 const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-const action=document.querySelector('#action'),brake=document.querySelector('#brake');\nbrake.addEventListener('pointerdown',e=>{e.preventDefault();brakeHeld=true;});\nfor(const ev of ['pointerup','pointercancel','pointerleave'])brake.addEventListener(ev,()=>brakeHeld=false);
+const action=document.querySelector('#action'),brake=document.querySelector('#brake');
+brake.addEventListener('pointerdown',e=>{e.preventDefault();brakeHeld=true;});
+for(const ev of ['pointerup','pointercancel','pointerleave'])brake.addEventListener(ev,()=>brakeHeld=false);
 function saveGame(){const d={x:player.position.x,z:player.position.z,px:car.position.x,pz:car.position.z,heading,money,targetX:target.position.x,targetZ:target.position.z};localStorage.setItem('frontlineCitySave',JSON.stringify(d));document.querySelector('#goal').textContent='Partie sauvegardée';}
 function loadGame(){try{const d=JSON.parse(localStorage.getItem('frontlineCitySave'));if(!d)return;player.position.set(d.x||0,0,d.z||22);car.position.set(d.px||9,0,d.pz||18);heading=d.heading||0;car.rotation.y=heading;money=d.money||0;target.position.set(d.targetX||75,.25,d.targetZ||-75);document.querySelector('#money').textContent=money;document.querySelector('#goal').textContent='Sauvegarde chargée';}catch(e){}}
 document.querySelector('#save').addEventListener('click',saveGame);document.querySelector('#load').addEventListener('click',loadGame);
