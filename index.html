@@ -47,10 +47,9 @@ const buildingColliders=[];
 const facade=[0x87969d,0xb8b9b1,0x788b91,0x9c9387,0x687d89,0xc5c2b7].map(c=>material(c));
 const windowMat=material(0x31596b,.3,.3),roofMat=material(0x5c686b);
 const shops=['CENTRE COMMERCIAL','HÔTEL','SUPERMARCHÉ','CAFÉ','BANQUE','GARAGE'];
-for(let bx=-240;bx<=240;bx+=120)for(let bz=-240;bz<=240;bz+=120){
- if(Math.abs(bx%120)<1||Math.abs(bz%120)<1)continue;
+for(let bx=-120;bx<=120;bx+=120)for(let bz=-120;bz<=120;bz+=120){
  for(const sx of [-1,1])for(const sz of [-1,1]){
-  const x=bx+sx*29,z=bz+sz*29,w=39+Math.random()*8,d=39+Math.random()*8,h=26+Math.random()*58;
+  const x=bx+sx*39,z=bz+sz*39,w=29+Math.random()*4,d=29+Math.random()*4,h=26+Math.random()*58;
   const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),facade[Math.floor(Math.random()*facade.length)]);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
   // windows on front and side
