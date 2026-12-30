@@ -52,10 +52,10 @@ for(let bx=-480;bx<=480;bx+=120)for(let bz=-480;bz<=480;bz+=120){
   const x=bx+sx*39,z=bz+sz*39,w=29+Math.random()*4,d=29+Math.random()*4,h=26+Math.random()*58;
   const group=new THREE.Group();group.position.set(x,0,z);scene.add(group);
   const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),facade[Math.floor(Math.random()*facade.length)]);body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
-  // windows on front and side
-  for(let y=4;y<h-3;y+=5)for(let xx=-w/2+4;xx<w/2-2;xx+=5){
-   let win=new THREE.Mesh(new THREE.BoxGeometry(2.8,2.8,.14),windowMat);win.position.set(xx,y,d/2+.08);group.add(win);
-   win=new THREE.Mesh(new THREE.BoxGeometry(.14,2.8,2.8),windowMat);win.position.set(w/2+.08,y,xx/(w/d));group.add(win);
+  // Grandes bandes de fenêtres : détails visibles sans surcharger les téléphones
+  for(let y=6;y<h-2;y+=Math.max(9,h/5)){
+   let win=new THREE.Mesh(new THREE.BoxGeometry(w*.72,2.8,.14),windowMat);win.position.set(0,y,d/2+.08);group.add(win);
+   win=new THREE.Mesh(new THREE.BoxGeometry(.14,2.8,d*.72),windowMat);win.position.set(w/2+.08,y,0);group.add(win);
   }
   const roof=new THREE.Mesh(new THREE.BoxGeometry(w+1,.8,d+1),roofMat);roof.position.y=h+.4;group.add(roof);
   const lift=new THREE.Mesh(new THREE.BoxGeometry(w*.25,3,d*.25),material(0x788184));lift.position.set(-w*.2,h+2,-d*.2);group.add(lift);
