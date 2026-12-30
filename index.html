@@ -24,6 +24,26 @@ create(){
  this.add.rectangle(W/2,H/2,W,H,0x477b48);
  ROADS.forEach(p=>{this.add.rectangle(W/2,p,W,160,0x343638);this.add.rectangle(p,H/2,160,H,0x343638);});
  ROADS.forEach(p=>{for(let k=0;k<W;k+=80){this.add.rectangle(k+20,p,40,4,0xe5dfc7,.65);this.add.rectangle(p,k+20,4,40,0xe5dfc7,.65);}});
+// Trottoirs, bordures et passages piétons
+ROADS.forEach(p=>{
+ this.add.rectangle(W/2,p-91,W,18,0xb9b8a8).setDepth(1);
+ this.add.rectangle(W/2,p+91,W,18,0xb9b8a8).setDepth(1);
+ this.add.rectangle(p-91,H/2,18,H,0xb9b8a8).setDepth(1);
+ this.add.rectangle(p+91,H/2,18,H,0xb9b8a8).setDepth(1);
+ for(let n=-3;n<=3;n++){
+  this.add.rectangle(p+n*13,p-105,7,34,0xf4f1dc).setDepth(2);
+  this.add.rectangle(p+n*13,p+105,7,34,0xf4f1dc).setDepth(2);
+  this.add.rectangle(p-105,p+n*13,34,7,0xf4f1dc).setDepth(2);
+  this.add.rectangle(p+105,p+n*13,34,7,0xf4f1dc).setDepth(2);
+ }
+});
+// Lampadaires
+ROADS.forEach(p=>{for(let k=180;k<W;k+=180){
+ this.add.rectangle(k,p-105,4,24,0x252a29).setDepth(2);
+ this.add.circle(k,p-119,6,0xffe7a1).setDepth(2);
+ this.add.rectangle(p-105,k,24,4,0x252a29).setDepth(2);
+ this.add.circle(p-119,k,6,0xffe7a1).setDepth(2);
+}});
  const colors=[0x777b85,0xb17d70,0x527a91,0x9a9b8d,0x9b7658,0x657b68];
  [800,1600].forEach(bx=>[800,1600].forEach(by=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){
   const x=bx-115+i*230,y=by-115+j*230,w=205,h=205,c=Phaser.Math.RND.pick(colors);
@@ -42,7 +62,7 @@ create(){
  for(let i=0;i<16;i++){const l=Phaser.Math.RND.pick(lanes),s=this.add.sprite(l.dx?Phaser.Math.Between(0,W):l.x,l.dy?Phaser.Math.Between(0,H):l.y,'car').setTint(Phaser.Math.RND.pick([0x3485d1,0xe3a52e,0xeeeeee,0x9b4e49,0x55a47a])).setDepth(2).setRotation(Math.atan2(l.dy,l.dx));s.dx=l.dx;s.dy=l.dy;s.sp=Phaser.Math.Between(75,135);this.traffic.push(s);}
  this.player=this.add.sprite(400,425,'person').setDepth(4);this.playerSpeed=190;
  this.car=this.add.sprite(520,425,'car').setTint(0xd94a45).setDepth(4);this.cars.push(this.car);
- this.target=this.add.circle(2000,2000,38,0x30ff82,.5).setDepth(2);this.add.circle(2000,2000,12,0xdffff0,.9).setDepth(2.1);
+ this.target=this.add.circle(2000,2000,38,0x30ff82,.5).setDepth(2);this.targetCore=this.add.circle(2000,2000,12,0xdffff0,.9).setDepth(2.1);
  this.tweens.add({targets:this.target,scale:1.35,yoyo:true,repeat:-1,duration:650});
  this.cameras.main.setBounds(0,0,W,H).startFollow(this.player,true,.09,.09);
  this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE');
@@ -65,7 +85,7 @@ update(_,ms){const dt=Math.min(ms/1000,.05),inp=this.inputState();
  }else{this.player.x=clamp(this.player.x+inp.x*this.playerSpeed*dt,0,W);this.player.y=clamp(this.player.y+inp.y*this.playerSpeed*dt,0,H);this.pushOut(this.player,14);if(Math.abs(inp.x)+Math.abs(inp.y)>.1)this.player.rotation=Math.atan2(inp.y,inp.x);}
  for(const s of this.traffic){s.x+=s.dx*s.sp*dt;s.y+=s.dy*s.sp*dt;if(s.x>W+90)s.x=-90;if(s.x<-90)s.x=W+90;if(s.y>H+90)s.y=-90;if(s.y<-90)s.y=H+90;}
  const near=Phaser.Math.Distance.BetweenPoints(this.player,this.car)<110;this.action.setVisible(near||this.inCar).setText(this.inCar?'DESCENDRE':'MONTER');this.brake.setVisible(this.inCar);
- if(this.inCar&&Phaser.Math.Distance.BetweenPoints(this.car,this.target)<75){this.money+=100;document.querySelector('#money').textContent=this.money;this.target.setPosition(Phaser.Math.RND.pick(ROADS),Phaser.Math.RND.pick(ROADS));document.querySelector('#goal').textContent='Livraison réussie ! +100 $';}
+ if(this.inCar&&Phaser.Math.Distance.BetweenPoints(this.car,this.target)<75){this.money+=100;document.querySelector('#money').textContent=this.money;const tx=Phaser.Math.RND.pick(ROADS),ty=Phaser.Math.RND.pick(ROADS);this.target.setPosition(tx,ty);this.targetCore.setPosition(tx,ty);document.querySelector('#goal').textContent='Livraison réussie ! +100 $';}
  this.hud.setText(this.inCar?'Conduite · '+Math.round(Math.hypot(this.v.x,this.v.y)*.25)+' km/h':'À pied · Explore la ville');
  const stick=document.querySelector('#stick');stick.style.transform='translate('+this.stick.x*38+'px,'+this.stick.y*38+'px)';
 }
