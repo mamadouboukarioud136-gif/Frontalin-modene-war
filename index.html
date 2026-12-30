@@ -12,6 +12,7 @@
 <body>
 <canvas id="game"></canvas>
 <div id="hud"><div id="title">FRONTLINE MODERN WAR</div><div id="status">OPÉRATION 01 · SECTEUR URBAIN</div><div id="mission">CIBLES NEUTRALISÉES<br><b id="count">0</b> / 5</div><div id="cross">+</div><div id="hit">×</div><div id="toast">CIBLE NEUTRALISÉE</div><div id="joy"><div id="stick"></div></div><button id="fire">TIR</button><div id="hint">JOYSTICK : DÉPLACER · GLISSER : REGARDER · TIR : VISER AU CENTRE</div></div>
+<script src="https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const canvas=document.querySelector('#game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
