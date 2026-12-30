@@ -44,14 +44,37 @@ ROADS.forEach(p=>{for(let k=180;k<W;k+=180){
  this.add.rectangle(p-105,k,24,4,0x252a29).setDepth(2);
  this.add.circle(p-119,k,6,0xffe7a1).setDepth(2);
 }});
- const colors=[0x777b85,0xb17d70,0x527a91,0x9a9b8d,0x9b7658,0x657b68];
- [800,1600].forEach(bx=>[800,1600].forEach(by=>{for(let i=0;i<2;i++)for(let j=0;j<2;j++){
-  const x=bx-115+i*230,y=by-115+j*230,w=205,h=205,c=Phaser.Math.RND.pick(colors);
-  this.add.rectangle(x+12,y+14,w,h,0x000000,.28).setDepth(1);
-  this.add.rectangle(x,y,w,h,c).setDepth(3).setStrokeStyle(4,0x252525,.5);
-  this.add.rectangle(x,y,w-45,h-45,0xffffff,.10).setDepth(3);
-  this.walls.push({l:x-w/2,r:x+w/2,t:y-h/2,b:y+h/2});
- }}));
+ const facades=[0x87949c,0x657b89,0xb7b9b3,0x9b8f80,0x6d8585,0xc0b9aa];
+ const glass=[0x31566b,0x426d7b,0x527987,0x273f52];
+ [800,1600].forEach(bx=>[800,1600].forEach(by=>{
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+   const x=bx-115+i*230,y=by-115+j*230;
+   const w=205,h=205,base=Phaser.Math.RND.pick(facades),win=Phaser.Math.RND.pick(glass);
+   // Ombre portée et socle du bâtiment
+   this.add.rectangle(x+15,y+17,w,h,0x101719,.32).setDepth(1);
+   this.add.rectangle(x,y,w,h,0x333a3d).setDepth(2.5);
+   this.add.rectangle(x,y,w-12,h-12,base).setDepth(3).setStrokeStyle(3,0x343b3e,.9);
+   // Toit plat moderne avec zones techniques
+   this.add.rectangle(x,y,w-30,h-30,0xb8bdb9).setDepth(3.1);
+   this.add.rectangle(x,y,w-48,h-48,base).setDepth(3.2);
+   // Grille de baies vitrées
+   for(let wx=-73;wx<=73;wx+=37){
+    for(let wy=-73;wy<=73;wy+=37){
+     this.add.rectangle(x+wx,y+wy,25,23,win).setDepth(3.4).setStrokeStyle(2,0xd2d9d8,.9);
+     this.add.rectangle(x+wx,y+wy-7,21,2,0xb8d2d8,.55).setDepth(3.5);
+    }
+   }
+   // Façade vitrée d'entrée et auvent
+   this.add.rectangle(x,y+82,58,27,0x1d3440).setDepth(3.6);
+   this.add.rectangle(x,y+65,76,8,0xd4d5ce).setDepth(3.7);
+   // Éléments de toiture : cage d'ascenseur, ventilation et panneaux solaires
+   this.add.rectangle(x-48,y-48,45,38,0x69777b).setDepth(3.8).setStrokeStyle(2,0x3c484b);
+   this.add.rectangle(x+48,y-48,48,30,0x273c49).setDepth(3.8);
+   for(let q=0;q<3;q++)this.add.rectangle(x+35+q*12,y+48,8,31,0x344f60).setDepth(3.8);
+   this.add.rectangle(x,y-98,120,9,0xe0e1dc).setDepth(3.9);
+   this.walls.push({l:x-w/2,r:x+w/2,t:y-h/2,b:y+h/2});
+  }
+ }));
  // Parcs et arbres dans les quartiers
  for(let i=0;i<42;i++){const x=Phaser.Math.Between(80,W-80),y=Phaser.Math.Between(80,H-80);
   if(ROADS.some(r=>Math.abs(x-r)<115||Math.abs(y-r)<115))continue;
